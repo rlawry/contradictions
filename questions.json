@@ -1,0 +1,162 @@
+[
+  {
+    "prompt": "What happens to oceanic crust when it meets continental crust at a convergent boundary?",
+    "options": [
+      "Oceanic crust subducts beneath continental crust because it is denser.",
+      "Oceanic crust rises over continental crust at the boundary because it is heavier."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "What causes Earth to experience seasons?",
+    "options": [
+      "Earth moves closer to the Sun during summer, increasing the solar radiation received.",
+      "Earth's axial tilt causes each hemisphere to receive varying amounts of solar energy throughout the year."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "How does the Sun generate the energy it radiates into space?",
+    "options": [
+      "The Sun burns hydrogen through chemical combustion in its outer atmosphere.",
+      "Nuclear fusion in the Sun's core converts hydrogen into helium, releasing enormous energy."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "What is the relationship between a star's color and its surface temperature?",
+    "options": [
+      "Hotter stars appear blue or white while cooler stars appear red or orange.",
+      "Red stars are the hottest because red light carries the most energy in the visible spectrum."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "How does oceanic crust age relate to distance from a mid-ocean ridge?",
+    "options": [
+      "Oceanic crust near mid-ocean ridges is the oldest because it has been exposed to seawater longest.",
+      "Oceanic crust gets older as you move farther from the ridge where new crust is continuously formed."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "What is the primary driver of weather patterns on Earth's surface?",
+    "options": [
+      "Earth's internal heat from the core drives atmospheric circulation and creates weather systems.",
+      "The Sun heats Earth's surface unevenly, driving atmospheric circulation and weather patterns."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "Which statement correctly describes what happens during a lunar eclipse?",
+    "options": [
+      "Earth passes between the Sun and Moon, casting Earth's shadow onto the Moon.",
+      "The Moon passes between Earth and the Sun, blocking sunlight from reaching Earth's surface."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "How do greenhouse gases affect Earth's surface temperature?",
+    "options": [
+      "Greenhouse gases reflect incoming solar radiation back into space, which raises surface temperatures.",
+      "Greenhouse gases trap outgoing infrared radiation, preventing heat from escaping into space."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "What evidence best supports the theory of continental drift?",
+    "options": [
+      "Matching fossil species and rock formations are found on opposite sides of the Atlantic Ocean.",
+      "The continents are currently accelerating apart, providing real-time proof of continental drift."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "How does metamorphic rock form?",
+    "options": [
+      "Metamorphic rock forms when magma cools and crystallizes deep beneath Earth's surface.",
+      "Existing rock is transformed by intense heat and pressure deep within Earth's crust."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "What causes earthquakes along transform plate boundaries?",
+    "options": [
+      "At transform boundaries, one plate dives beneath the other, generating friction and seismic waves.",
+      "Two tectonic plates slide horizontally past each other, building and suddenly releasing stress."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "Which layer of Earth is responsible for generating its magnetic field?",
+    "options": [
+      "The liquid outer core generates Earth's magnetic field through the movement of molten iron.",
+      "The solid inner core's rigid rotation generates Earth's magnetic field through friction with the mantle."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "What is the correct relationship between pressure and temperature with increasing depth in Earth?",
+    "options": [
+      "Both pressure and temperature increase with depth due to compression and radioactive decay.",
+      "Pressure increases with depth, but temperature decreases because heat naturally rises away from the core."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "What drives the movement of water through the water cycle?",
+    "options": [
+      "Cold air rising over the oceans causes water to evaporate and form clouds that move over land.",
+      "Solar energy drives evaporation while gravity pulls precipitation back to Earth's surface."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "How does carbon move from the atmosphere into the ocean?",
+    "options": [
+      "CO₂ dissolves into seawater, where it can be used by marine organisms to build calcium carbonate shells.",
+      "The ocean releases CO₂ into the atmosphere through photosynthesis carried out by phytoplankton."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "What is the difference between weather and climate?",
+    "options": [
+      "Climate changes daily based on temperature and precipitation while weather remains stable over decades.",
+      "Weather describes short-term atmospheric conditions at a specific location while climate is the long-term average."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "How does sediment become sedimentary rock over time?",
+    "options": [
+      "Sediment is heated to its melting point underground and cools slowly to form sedimentary rock.",
+      "Layers of sediment accumulate and the weight of upper layers compacts lower layers into rock."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "Which statement correctly describes the role of the ozone layer?",
+    "options": [
+      "The ozone layer traps heat near Earth's surface, preventing temperatures from dropping at night.",
+      "The ozone layer in the stratosphere absorbs most of the Sun's harmful ultraviolet radiation."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "How do massive stars end their lives and potentially form black holes?",
+    "options": [
+      "Massive stars collapse under their own gravity at the end of their lives, which can produce a black hole.",
+      "Black holes form when stars expand into red giants and their cooling outer layers condense into a singularity."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "What correctly describes how convection drives tectonic plate movement?",
+    "options": [
+      "Convection currents in the mantle transfer heat upward, and the resulting flow drags tectonic plates.",
+      "Plates are pushed apart when mantle rock cools at spreading centers, contracting inward and pulling plates outward."
+    ],
+    "contradiction": 1
+  }
+]

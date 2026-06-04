@@ -1,0 +1,14 @@
+{
+  "name": "spot-the-contradiction",
+  "version": "1.0.0",
+  "description": "Head-to-head HS-ESS contradiction game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "localtunnel": "^2.0.2",
+    "socket.io": "^4.7.5"
+  }
+}
