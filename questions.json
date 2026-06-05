@@ -1,8 +1,8 @@
 [
   {
-    "prompt": "Tectonic plates move roughly as fast as your fingernails grow — just a few centimeters per year. How long does it take for a continent to noticeably shift position?",
+    "prompt": "Tectonic plates move roughly as fast as your fingernails grow - just a few centimeters per year. How long does it take for a continent to noticeably shift position?",
     "options": [
-      "Continents move so fast that within a single human lifetime you can watch them drift apart.",
+      "Continents don't move.",
       "It takes millions of years for a continent to move far enough to noticeably change its position."
     ],
     "contradiction": 0
@@ -11,7 +11,7 @@
     "prompt": "Volcanoes release hot, melted rock from deep inside Earth. What happens to that melted rock when it reaches the surface?",
     "options": [
       "It cools and hardens into solid rock, building up land over time.",
-      "It cools down underground and freezes solid before it ever reaches the surface."
+      "It cools down deep underground and freezes solid before it reaches the surface."
     ],
     "contradiction": 1
   },
@@ -19,7 +19,7 @@
     "prompt": "The Sun sits in the vacuum of space where there is no oxygen. What does the Sun use to produce its light and heat?",
     "options": [
       "The Sun burns fuel with oxygen in space, just like a giant bonfire.",
-      "The Sun produces energy by crushing hydrogen atoms together in its core — no burning or oxygen needed."
+      "The Sun produces energy by crushing hydrogen atoms together in its core - no burning or oxygen needed."
     ],
     "contradiction": 0
   },
@@ -42,7 +42,7 @@
   {
     "prompt": "The water cycle is powered by the Sun's heat, which causes water to evaporate. What would happen to the water cycle if the Sun's energy disappeared?",
     "options": [
-      "Evaporation would speed up because cooler conditions cause water to evaporate faster.",
+      "Evaporation would speed up because there is more sunshine.",
       "Evaporation would stop and the water cycle would shut down without the Sun's heat."
     ],
     "contradiction": 0
@@ -99,14 +99,14 @@
     "prompt": "When a massive star runs out of fuel, it can no longer hold itself up and collapses inward under its own weight. What happens next?",
     "options": [
       "The collapse triggers a massive explosion that blasts the star's outer layers into space.",
-      "Without fuel the star slowly and gently floats apart — its gas drifts away peacefully over billions of years."
+      "Without fuel the star slowly and gently floats apart - its gas drifts away peacefully over billions of years."
     ],
     "contradiction": 1
   },
   {
     "prompt": "Glaciers are thick masses of ice that move slowly downhill under their own weight, scraping and grinding everything beneath them. What kind of valley does a glacier leave behind?",
     "options": [
-      "Glaciers leave the landscape completely unchanged — the ice protects the valley floor from any erosion.",
+      "Glaciers leave the landscape completely unchanged - the ice protects the valley floor from any erosion.",
       "Glaciers carve wide, rounded U-shaped valleys by grinding away rock on the bottom and sides."
     ],
     "contradiction": 0
@@ -139,7 +139,7 @@
     "prompt": "Rivers flow downhill, carrying broken rock and sediment toward lower and lower elevations. Where does most of a river's sediment end up?",
     "options": [
       "Sediment is deposited uphill as rivers gain speed on their way toward higher mountains.",
-      "Sediment is deposited where the river slows down — at river mouths, deltas, and the ocean floor."
+      "Sediment is deposited where the river slows down - at river mouths, deltas, and the ocean floor."
     ],
     "contradiction": 0
   },
@@ -154,7 +154,7 @@
   {
     "prompt": "The inner core of Earth is the hottest layer, yet it is solid. The outer core is also extremely hot but is liquid. Why is the inner core solid when it is even hotter?",
     "options": [
-      "The inner core is actually cooler than the outer core — the extra heat is what makes the outer core liquid.",
+      "The inner core is actually cooler than the outer core - the extra heat is what makes the outer core liquid.",
       "The enormous weight of the entire planet pressing down on the inner core creates pressure so high it cannot melt."
     ],
     "contradiction": 0
