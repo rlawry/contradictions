@@ -298,6 +298,9 @@ io.on('connection', (socket) => {
       socket.emit('join-error', 'Invalid room code.');
       return;
     }
+    // Ignore if this socket is already queued or in a match.
+    if (queue.includes(socket) || socket.matchId !== undefined) return;
+
     socket.playerName = name.trim().substring(0, 20) || 'Student';
     queue.push(socket);
 
@@ -376,6 +379,39 @@ io.on('connection', (socket) => {
   });
 });
 
+// ── Reset ─────────────────────────────────────────────────────────────────────
+function resetAll() {
+  // Kill all active matches.
+  for (const matchId of Object.keys(matches)) {
+    const match = matches[matchId];
+    clearTimeout(match.timer);
+    clearTimeout(match.cpuTimeout);
+    clearTimeout(match.cpuReadyTimeout);
+    delete matches[matchId];
+  }
+
+  // Clear the queue and all CPU offer timers.
+  for (const socket of queue) clearCPUOffer(socket);
+  queue.length = 0;
+
+  // Reset lobby state.
+  clearTimeout(lobbyTimer);
+  lobbyTimer = null;
+  lobbyStartTime = null;
+  lobbyFired = false;
+
+  // New room code.
+  roomCode = generateCode();
+
+  // Tell every connected client to reload.
+  io.emit('force-reset');
+}
+
+app.post('/host/reset', (req, res) => {
+  resetAll();
+  res.redirect('/host');
+});
+
 // ── Static files & start ──────────────────────────────────────────────────────
 app.get('/host', (req, res) => {
   const ip = getLocalIP();
@@ -388,17 +424,25 @@ app.get('/host', (req, res) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="refresh" content="10">
-  <title>Host — Spot the Contradiction</title>
+  <title>Host - Spot the Contradiction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { background: #0f1117; color: #e8eaf0; font-family: system-ui, sans-serif;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #ffffff; color: #0a0a0a;
+           font-family: 'Barlow', Arial, Helvetica, sans-serif; font-weight: 700;
            display: flex; flex-direction: column; align-items: center;
-           justify-content: center; min-height: 100vh; margin: 0; gap: 1.5rem; text-align: center; padding: 1rem; }
-    h1  { font-size: 1.1rem; color: #7b82a0; text-transform: uppercase; letter-spacing: 0.1em; margin: 0; }
-    .code { font-size: 6rem; font-weight: 900; letter-spacing: 0.2em; color: #4f8ef7; line-height: 1; }
-    .url  { font-size: 1.6rem; font-weight: 600; color: #e8eaf0; }
-    .stat { font-size: 0.95rem; color: #7b82a0; }
-    .divider { width: 80%; border: none; border-top: 1px solid #2e3247; }
-    .lobby { font-size: 1rem; color: #f59e0b; }
+           justify-content: center; min-height: 100vh; gap: 1.5rem; text-align: center; padding: 1rem; }
+    h1  { font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: #444; }
+    .code { font-size: 6rem; font-weight: 900; letter-spacing: 0.2em; color: #003eca; line-height: 1; }
+    .url  { font-size: 1.7rem; font-weight: 900; color: #0a0a0a; }
+    .stat { font-size: 0.95rem; font-weight: 700; color: #444; }
+    .divider { width: 80%; border: none; border-top: 3px solid #0a0a0a; }
+    .lobby { font-size: 1rem; font-weight: 800; color: #92400e; }
+    .btn-reset { margin-top: 0.5rem; padding: 0.75rem 2rem; font-size: 1rem; font-weight: 900;
+                 font-family: inherit; background: #b80000; color: #fff;
+                 border: 3px solid #0a0a0a; border-radius: 0; cursor: pointer; letter-spacing: 0.05em; }
+    .btn-reset:hover { background: #8b0000; }
   </style>
 </head>
 <body>
@@ -411,6 +455,10 @@ app.get('/host', (req, res) => {
   <div class="stat">${queue.length} in queue &nbsp;|&nbsp; ${activeMatches} active match${activeMatches !== 1 ? 'es' : ''}</div>
   ${lobbySecs > 0 ? `<div class="lobby">Matchmaking in ${lobbySecs}s</div>` : '<div class="stat">Matchmaking open</div>'}
   <div class="stat" style="font-size:0.8rem">auto-refreshes every 10s</div>
+  <hr class="divider">
+  <form method="POST" action="/host/reset" onsubmit="return confirm('Kill all games and generate a new room code?')">
+    <button type="submit" class="btn-reset">Reset Game</button>
+  </form>
 </body>
 </html>`);
 });

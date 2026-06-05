@@ -12,7 +12,7 @@
   <div id="screen-join" class="screen active">
     <div class="card">
       <h1>Spot the<br><span class="accent">Contradiction</span></h1>
-      <p class="subtitle">HS Earth &amp; Space Science</p>
+      <p class="subtitle">HS Earth and Space Science</p>
       <form id="join-form">
         <label>Room Code</label>
         <input id="input-code" type="text" maxlength="4" placeholder="XXXX" autocomplete="off" spellcheck="false">
@@ -28,7 +28,7 @@
   <div id="screen-queue" class="screen">
     <div class="card">
       <div class="spinner"></div>
-      <h2>Waiting for players…</h2>
+      <h2>Waiting for players...</h2>
       <p id="queue-status">You're in the queue.</p>
       <div id="lobby-countdown-wrap" class="hidden">
         <p class="muted">Matchmaking starts in</p>
@@ -40,12 +40,27 @@
   <!-- CPU OFFER SCREEN -->
   <div id="screen-offer-cpu" class="screen">
     <div class="card">
-      <h2>Still looking for an opponent…</h2>
+      <h2>Still looking for an opponent...</h2>
       <p>No one else is in the queue right now.</p>
       <div class="offer-buttons">
         <button id="btn-choose-cpu" class="btn-primary">Play vs CPU</button>
         <button id="btn-choose-wait" class="btn-secondary">Keep Waiting</button>
       </div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS SCREEN -->
+  <div id="screen-instructions" class="screen">
+    <div class="card">
+      <h2>How to Play</h2>
+      <ol class="instructions-list">
+        <li>Read the prompt carefully before clicking Ready.</li>
+        <li>When both players are ready, two statements appear.</li>
+        <li>Pick the statement that <strong>CONTRADICTS scientific consensus</strong>.</li>
+        <li>First to buzz in correctly scores 100 points.</li>
+        <li>A wrong answer gives your opponent a steal chance.</li>
+      </ol>
+      <button id="btn-instructions-ok">Got It!</button>
     </div>
   </div>
 
@@ -70,13 +85,11 @@
       <p id="phase-label" class="phase-label hidden"></p>
       <h2 id="question-text"></h2>
 
-      <!-- Options — hidden until both players click Ready -->
       <div id="options" class="hidden">
         <button class="option-btn" id="btn-0" data-index="0"></button>
         <button class="option-btn" id="btn-1" data-index="1"></button>
       </div>
 
-      <!-- Ready button — shown while waiting for both players -->
       <div id="ready-area">
         <button id="btn-ready" class="btn-ready">I'm Ready</button>
         <p id="ready-status" class="muted hidden"></p>
@@ -92,7 +105,7 @@
       <h2 id="result-title"></h2>
       <p id="result-body"></p>
       <div id="result-scores"></div>
-      <p id="result-next" class="muted">Next round starting…</p>
+      <p id="result-next" class="muted">Next round starting...</p>
     </div>
   </div>
 
@@ -104,6 +117,9 @@
       <button id="btn-play-again">Play Again</button>
     </div>
   </div>
+
+  <!-- FEEDBACK OVERLAY (cats / X's) -->
+  <div id="feedback-overlay"></div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="game.js"></script>

@@ -1,18 +1,30 @@
 const socket = io();
 
+// Cycling cat spinner
+const CAT_EMOJIS = ['😸','😹','😺','😻','😼','😽','🙀','😿','😾','🐱','🐈','🐈‍⬛'];
+let catIndex = 0;
+setInterval(() => {
+  const el = document.querySelector('.spinner');
+  if (el) el.textContent = CAT_EMOJIS[catIndex++ % CAT_EMOJIS.length];
+}, 350);
+
 let myName = '';
 let oppName = '';
 let canAnswer = false;
 let stealMode = false;
 let countdownInterval = null;
+let readyLockInterval = null;
+let pendingQuestion = null;
 
-// ── Screens ───────────────────────────────────────────────────────────────────
+const READY_LOCK_SECS = 5;
+
+// Screens
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
 }
 
-// ── Join form ─────────────────────────────────────────────────────────────────
+// Join form
 document.getElementById('join-form').addEventListener('submit', e => {
   e.preventDefault();
   const code = document.getElementById('input-code').value.trim().toUpperCase();
@@ -20,13 +32,15 @@ document.getElementById('join-form').addEventListener('submit', e => {
   if (!code || !name) return;
   myName = name;
   socket.emit('join', { code, name });
+  e.submitter.disabled = true;
 });
 
-// ── Socket events ─────────────────────────────────────────────────────────────
+// Socket events
 socket.on('join-error', msg => {
   const el = document.getElementById('join-error');
   el.textContent = msg;
   el.classList.remove('hidden');
+  document.querySelector('#join-form button[type="submit"]').disabled = false;
 });
 
 socket.on('queued', ({ position, countdown }) => {
@@ -53,12 +67,25 @@ socket.on('matched', ({ opponent }) => {
   document.getElementById('hud-your-name').textContent = myName;
   document.getElementById('hud-opp-name').textContent = oppName;
   updateScores([{ score: 0 }, { score: 0 }]);
-  // Stay on queue screen until question-prompt arrives and populates the game screen.
-  document.getElementById('queue-status').textContent = `Matched vs ${opponent}! Round 1 starting…`;
-  document.getElementById('lobby-countdown-wrap').classList.add('hidden');
+  pendingQuestion = null;
+  show('screen-instructions');
 });
 
-socket.on('question-prompt', ({ round, prompt }) => {
+socket.on('force-reset', () => location.reload());
+
+// Instructions dismiss
+document.getElementById('btn-instructions-ok').addEventListener('click', () => {
+  if (pendingQuestion) {
+    showQuestion(pendingQuestion);
+    pendingQuestion = null;
+  } else {
+    show('screen-queue');
+    document.getElementById('queue-status').textContent = 'Round starting...';
+  }
+});
+
+// Question display
+function showQuestion({ round, prompt }) {
   canAnswer = false;
   stealMode = false;
 
@@ -67,12 +94,10 @@ socket.on('question-prompt', ({ round, prompt }) => {
   document.getElementById('phase-label').classList.add('hidden');
   document.getElementById('game-feedback').classList.add('hidden');
 
-  // Show only the prompt + Ready button; hide options.
   document.getElementById('options').classList.add('hidden');
   document.getElementById('ready-area').classList.remove('hidden');
-  document.getElementById('btn-ready').disabled = false;
-  document.getElementById('btn-ready').textContent = "I'm Ready";
   document.getElementById('ready-status').classList.add('hidden');
+  startReadyLock();
 
   ['btn-0', 'btn-1'].forEach(id => {
     const btn = document.getElementById(id);
@@ -82,6 +107,14 @@ socket.on('question-prompt', ({ round, prompt }) => {
 
   clearTimer();
   show('screen-game');
+}
+
+socket.on('question-prompt', data => {
+  if (document.getElementById('screen-instructions').classList.contains('active')) {
+    pendingQuestion = data;
+    return;
+  }
+  showQuestion(data);
 });
 
 socket.on('player-readied', ({ playerIndex }) => {
@@ -114,8 +147,8 @@ socket.on('steal-chance', ({ missedBy, stealPlayer, timeLimit }) => {
 
   const label = document.getElementById('phase-label');
   label.textContent = iAmStealer
-    ? `${missedBy} missed — YOUR CHANCE TO STEAL!`
-    : `${missedBy} missed — ${stealPlayer} can steal…`;
+    ? `${missedBy} missed - YOUR CHANCE TO STEAL!`
+    : `${missedBy} missed - ${stealPlayer} can steal...`;
   label.className = 'phase-label ' + (iAmStealer ? 'steal-yours' : 'steal-theirs');
   label.classList.remove('hidden');
 
@@ -140,6 +173,8 @@ socket.on('round-result', ({ winner, correctIndex, scores, round, wasTimeout }) 
 
   updateScores(scores);
 
+  showOverlay(winner === myName ? 'correct' : 'wrong');
+
   let title, body;
   if (wasTimeout) {
     title = "Time's Up!";
@@ -159,7 +194,7 @@ socket.on('round-result', ({ winner, correctIndex, scores, round, wasTimeout }) 
     .map(p => `<div class="score-row"><span>${p.name}</span><span>${p.score}</span></div>`)
     .join('');
   document.getElementById('result-next').textContent =
-    round < 10 ? 'Next round starting…' : 'Game ending…';
+    round < 10 ? 'Next round starting...' : 'Game ending...';
 
   show('screen-result');
 });
@@ -188,15 +223,15 @@ socket.on('opponent-left', () => {
   show('screen-gameover');
 });
 
-// ── Ready button ──────────────────────────────────────────────────────────────
+// Ready button
 document.getElementById('btn-ready').addEventListener('click', () => {
   const btn = document.getElementById('btn-ready');
   btn.disabled = true;
-  btn.textContent = 'Waiting for opponent…';
+  btn.textContent = 'Waiting for opponent...';
   socket.emit('player-ready');
 });
 
-// ── Answer buttons ────────────────────────────────────────────────────────────
+// Answer buttons
 document.querySelectorAll('.option-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     if (!canAnswer) return;
@@ -209,21 +244,40 @@ document.querySelectorAll('.option-btn').forEach(btn => {
   });
 });
 
-// ── CPU offer buttons ─────────────────────────────────────────────────────────
+// CPU offer buttons
 document.getElementById('btn-choose-cpu').addEventListener('click', () => {
   socket.emit('choose-cpu');
 });
 document.getElementById('btn-choose-wait').addEventListener('click', () => {
   socket.emit('choose-wait');
   show('screen-queue');
-  document.getElementById('queue-status').textContent = 'Still looking for an opponent…';
+  document.getElementById('queue-status').textContent = 'Still looking for an opponent...';
   document.getElementById('lobby-countdown-wrap').classList.add('hidden');
 });
 
-// ── Play again ────────────────────────────────────────────────────────────────
+// Play again
 document.getElementById('btn-play-again').addEventListener('click', () => location.reload());
 
-// ── Lobby countdown ───────────────────────────────────────────────────────────
+// Ready lock countdown
+function startReadyLock() {
+  clearInterval(readyLockInterval);
+  const btn = document.getElementById('btn-ready');
+  btn.disabled = true;
+  let secs = READY_LOCK_SECS;
+  btn.textContent = `Read first... (${secs})`;
+  readyLockInterval = setInterval(() => {
+    secs--;
+    if (secs <= 0) {
+      clearInterval(readyLockInterval);
+      btn.textContent = "I'm Ready";
+      btn.disabled = false;
+    } else {
+      btn.textContent = `Read first... (${secs})`;
+    }
+  }, 1000);
+}
+
+// Lobby countdown
 function startLobbyCountdown(remainingMs) {
   if (remainingMs <= 0) {
     document.getElementById('lobby-countdown-wrap').classList.add('hidden');
@@ -243,7 +297,7 @@ function startLobbyCountdown(remainingMs) {
     if (seconds <= 0) {
       clearLobbyCountdown();
       wrap.classList.add('hidden');
-      document.getElementById('queue-status').textContent = 'Matchmaking in progress…';
+      document.getElementById('queue-status').textContent = 'Matchmaking in progress...';
     } else {
       el.textContent = seconds;
     }
@@ -255,7 +309,7 @@ function clearLobbyCountdown() {
   countdownInterval = null;
 }
 
-// ── Timer bar ─────────────────────────────────────────────────────────────────
+// Timer bar
 function startTimer(ms) {
   const bar = document.getElementById('timer-bar');
   bar.style.transition = 'none';
@@ -272,8 +326,24 @@ function clearTimer() {
   bar.style.width = '100%';
 }
 
-// ── Scores ────────────────────────────────────────────────────────────────────
+// Scores
 function updateScores(scores) {
   document.getElementById('hud-your-score').textContent = scores[0]?.score ?? 0;
   document.getElementById('hud-opp-score').textContent = scores[1]?.score ?? 0;
+}
+
+// Feedback overlay
+function showOverlay(type) {
+  const el = document.getElementById('feedback-overlay');
+  const isCorrect = type === 'correct';
+  const char = isCorrect ? '\u{1F63A}' : 'X';
+  // Calculate enough characters to tile the full viewport at ~3rem (~48px) per char.
+  const cols = Math.ceil(window.innerWidth  / 44) + 2;
+  const rows = Math.ceil(window.innerHeight / 52) + 2;
+  el.textContent = char.repeat(cols * rows);
+  el.className = 'show ' + (isCorrect ? 'correct-overlay' : 'wrong-overlay');
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => { el.className = ''; el.textContent = ''; }, 300);
+  }, 1400);
 }
