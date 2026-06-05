@@ -1,162 +1,162 @@
 [
   {
-    "prompt": "What happens to oceanic crust when it meets continental crust at a convergent boundary?",
+    "prompt": "Tectonic plates move roughly as fast as your fingernails grow — just a few centimeters per year. How long does it take for a continent to noticeably shift position?",
     "options": [
-      "Oceanic crust subducts beneath continental crust because it is denser.",
-      "Oceanic crust rises over continental crust at the boundary because it is heavier."
+      "Continents move so fast that within a single human lifetime you can watch them drift apart.",
+      "It takes millions of years for a continent to move far enough to noticeably change its position."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "Volcanoes release hot, melted rock from deep inside Earth. What happens to that melted rock when it reaches the surface?",
+    "options": [
+      "It cools and hardens into solid rock, building up land over time.",
+      "It cools down underground and freezes solid before it ever reaches the surface."
     ],
     "contradiction": 1
   },
   {
-    "prompt": "What causes Earth to experience seasons?",
+    "prompt": "The Sun sits in the vacuum of space where there is no oxygen. What does the Sun use to produce its light and heat?",
     "options": [
-      "Earth moves closer to the Sun during summer, increasing the solar radiation received.",
-      "Earth's axial tilt causes each hemisphere to receive varying amounts of solar energy throughout the year."
+      "The Sun burns fuel with oxygen in space, just like a giant bonfire.",
+      "The Sun produces energy by crushing hydrogen atoms together in its core — no burning or oxygen needed."
     ],
     "contradiction": 0
   },
   {
-    "prompt": "How does the Sun generate the energy it radiates into space?",
+    "prompt": "Gravity is a force that pulls objects toward each other. What does Earth's gravity do to the atmosphere?",
     "options": [
-      "The Sun burns hydrogen through chemical combustion in its outer atmosphere.",
-      "Nuclear fusion in the Sun's core converts hydrogen into helium, releasing enormous energy."
-    ],
-    "contradiction": 0
-  },
-  {
-    "prompt": "What is the relationship between a star's color and its surface temperature?",
-    "options": [
-      "Hotter stars appear blue or white while cooler stars appear red or orange.",
-      "Red stars are the hottest because red light carries the most energy in the visible spectrum."
+      "Earth's gravity holds the atmosphere close to the surface by pulling it downward.",
+      "Earth's gravity pushes the atmosphere outward and away from the surface."
     ],
     "contradiction": 1
   },
   {
-    "prompt": "How does oceanic crust age relate to distance from a mid-ocean ridge?",
+    "prompt": "Earthquakes produce waves of energy that travel outward from where the ground slips. How does the shaking change as you move farther from the source?",
     "options": [
-      "Oceanic crust near mid-ocean ridges is the oldest because it has been exposed to seawater longest.",
-      "Oceanic crust gets older as you move farther from the ridge where new crust is continuously formed."
-    ],
-    "contradiction": 0
-  },
-  {
-    "prompt": "What is the primary driver of weather patterns on Earth's surface?",
-    "options": [
-      "Earth's internal heat from the core drives atmospheric circulation and creates weather systems.",
-      "The Sun heats Earth's surface unevenly, driving atmospheric circulation and weather patterns."
-    ],
-    "contradiction": 0
-  },
-  {
-    "prompt": "Which statement correctly describes what happens during a lunar eclipse?",
-    "options": [
-      "Earth passes between the Sun and Moon, casting Earth's shadow onto the Moon.",
-      "The Moon passes between Earth and the Sun, blocking sunlight from reaching Earth's surface."
+      "Shaking gets weaker with distance as the energy spreads out over a larger and larger area.",
+      "Shaking gets stronger with distance as seismic waves build up energy while they travel."
     ],
     "contradiction": 1
   },
   {
-    "prompt": "How do greenhouse gases affect Earth's surface temperature?",
+    "prompt": "The water cycle is powered by the Sun's heat, which causes water to evaporate. What would happen to the water cycle if the Sun's energy disappeared?",
     "options": [
-      "Greenhouse gases reflect incoming solar radiation back into space, which raises surface temperatures.",
-      "Greenhouse gases trap outgoing infrared radiation, preventing heat from escaping into space."
+      "Evaporation would speed up because cooler conditions cause water to evaporate faster.",
+      "Evaporation would stop and the water cycle would shut down without the Sun's heat."
     ],
     "contradiction": 0
   },
   {
-    "prompt": "What evidence best supports the theory of continental drift?",
+    "prompt": "Mountain ranges form where tectonic plates crash into each other and push the crust upward. Where are you most likely to find tall mountain ranges?",
     "options": [
-      "Matching fossil species and rock formations are found on opposite sides of the Atlantic Ocean.",
-      "The continents are currently accelerating apart, providing real-time proof of continental drift."
+      "Tall mountain ranges are found where plates are actively colliding, along plate boundaries.",
+      "Tall mountain ranges form in the flat, stable centers of plates far away from any plate boundaries."
     ],
     "contradiction": 1
   },
   {
-    "prompt": "How does metamorphic rock form?",
+    "prompt": "Fossils of ancient sea creatures have been found near the top of the Himalayan mountains. The Himalayas formed when two continents collided and pushed the ground upward. What does this tell us?",
     "options": [
-      "Metamorphic rock forms when magma cools and crystallizes deep beneath Earth's surface.",
-      "Existing rock is transformed by intense heat and pressure deep within Earth's crust."
-    ],
-    "contradiction": 0
-  },
-  {
-    "prompt": "What causes earthquakes along transform plate boundaries?",
-    "options": [
-      "At transform boundaries, one plate dives beneath the other, generating friction and seismic waves.",
-      "Two tectonic plates slide horizontally past each other, building and suddenly releasing stress."
-    ],
-    "contradiction": 0
-  },
-  {
-    "prompt": "Which layer of Earth is responsible for generating its magnetic field?",
-    "options": [
-      "The liquid outer core generates Earth's magnetic field through the movement of molten iron.",
-      "The solid inner core's rigid rotation generates Earth's magnetic field through friction with the mantle."
+      "The rock at the top of the Himalayas was once on the ocean floor, before it was pushed up by the collision.",
+      "Sea creatures once lived on mountaintops because the Himalayas have always been covered by deep ocean water."
     ],
     "contradiction": 1
   },
   {
-    "prompt": "What is the correct relationship between pressure and temperature with increasing depth in Earth?",
+    "prompt": "Stars form when clouds of gas in space are pulled together by gravity. What does gravity do to the gas cloud?",
     "options": [
-      "Both pressure and temperature increase with depth due to compression and radioactive decay.",
-      "Pressure increases with depth, but temperature decreases because heat naturally rises away from the core."
-    ],
-    "contradiction": 1
-  },
-  {
-    "prompt": "What drives the movement of water through the water cycle?",
-    "options": [
-      "Cold air rising over the oceans causes water to evaporate and form clouds that move over land.",
-      "Solar energy drives evaporation while gravity pulls precipitation back to Earth's surface."
+      "Gravity pushes the gas cloud apart, spreading it thinner until it disappears into empty space.",
+      "Gravity pulls the gas inward and compresses it until it becomes dense and hot enough to shine."
     ],
     "contradiction": 0
   },
   {
-    "prompt": "How does carbon move from the atmosphere into the ocean?",
+    "prompt": "Carbon dioxide in the atmosphere acts like a blanket, trapping heat that would otherwise escape into space. What happens to Earth's temperature as CO₂ levels rise?",
     "options": [
-      "CO₂ dissolves into seawater, where it can be used by marine organisms to build calcium carbonate shells.",
-      "The ocean releases CO₂ into the atmosphere through photosynthesis carried out by phytoplankton."
+      "Earth's temperature rises because more CO₂ traps more heat near the surface.",
+      "Earth's temperature drops as CO₂ rises because CO₂ blocks sunlight from ever reaching the surface."
     ],
     "contradiction": 1
   },
   {
-    "prompt": "What is the difference between weather and climate?",
+    "prompt": "Sediment builds up in layers at the bottom of lakes and oceans, with new layers piling on top of old ones. In an undisturbed stack of rock layers, which layer is the oldest?",
     "options": [
-      "Climate changes daily based on temperature and precipitation while weather remains stable over decades.",
-      "Weather describes short-term atmospheric conditions at a specific location while climate is the long-term average."
+      "The top layer is oldest because sediment falls from above and always lands on top first.",
+      "The bottom layer is oldest because each new layer is deposited on top of all the previous ones."
     ],
     "contradiction": 0
   },
   {
-    "prompt": "How does sediment become sedimentary rock over time?",
+    "prompt": "New ocean floor is constantly being created at mid-ocean ridges, where magma rises and hardens. Where is the ocean floor the youngest?",
     "options": [
-      "Sediment is heated to its melting point underground and cools slowly to form sedimentary rock.",
-      "Layers of sediment accumulate and the weight of upper layers compacts lower layers into rock."
-    ],
-    "contradiction": 0
-  },
-  {
-    "prompt": "Which statement correctly describes the role of the ozone layer?",
-    "options": [
-      "The ozone layer traps heat near Earth's surface, preventing temperatures from dropping at night.",
-      "The ozone layer in the stratosphere absorbs most of the Sun's harmful ultraviolet radiation."
-    ],
-    "contradiction": 0
-  },
-  {
-    "prompt": "How do massive stars end their lives and potentially form black holes?",
-    "options": [
-      "Massive stars collapse under their own gravity at the end of their lives, which can produce a black hole.",
-      "Black holes form when stars expand into red giants and their cooling outer layers condense into a singularity."
+      "The ocean floor is youngest right at the ridge where it just formed, and gets progressively older moving away.",
+      "The ocean floor is oldest right at the ridge, since those rocks have been erupting the longest."
     ],
     "contradiction": 1
   },
   {
-    "prompt": "What correctly describes how convection drives tectonic plate movement?",
+    "prompt": "When a massive star runs out of fuel, it can no longer hold itself up and collapses inward under its own weight. What happens next?",
     "options": [
-      "Convection currents in the mantle transfer heat upward, and the resulting flow drags tectonic plates.",
-      "Plates are pushed apart when mantle rock cools at spreading centers, contracting inward and pulling plates outward."
+      "The collapse triggers a massive explosion that blasts the star's outer layers into space.",
+      "Without fuel the star slowly and gently floats apart — its gas drifts away peacefully over billions of years."
     ],
     "contradiction": 1
+  },
+  {
+    "prompt": "Glaciers are thick masses of ice that move slowly downhill under their own weight, scraping and grinding everything beneath them. What kind of valley does a glacier leave behind?",
+    "options": [
+      "Glaciers leave the landscape completely unchanged — the ice protects the valley floor from any erosion.",
+      "Glaciers carve wide, rounded U-shaped valleys by grinding away rock on the bottom and sides."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "Cold air is denser and heavier than warm air. What happens when a mass of cold air meets a mass of warm air?",
+    "options": [
+      "The heavy cold air sinks and slides underneath the warm air, pushing the lighter warm air upward.",
+      "Cold air rises above warm air because cold things naturally move upward while heat sinks."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "Earthquakes happen most often along the edges of tectonic plates, where plates are pushing, pulling, or grinding against each other. Where are earthquakes least likely?",
+    "options": [
+      "Earthquakes are most common in the stable centers of plates and are rare near plate boundaries.",
+      "Earthquakes are least likely in the stable centers of plates, far from any plate boundary activity."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "The ozone layer high in the atmosphere blocks most of the Sun's ultraviolet (UV) radiation from reaching Earth's surface. What happens when the ozone layer gets thinner?",
+    "options": [
+      "More UV radiation reaches Earth's surface, increasing risk of sunburn, skin cancer, and harm to living things.",
+      "Less UV radiation reaches the surface when ozone thins, because a thinner layer is a better filter."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "Rivers flow downhill, carrying broken rock and sediment toward lower and lower elevations. Where does most of a river's sediment end up?",
+    "options": [
+      "Sediment is deposited uphill as rivers gain speed on their way toward higher mountains.",
+      "Sediment is deposited where the river slows down — at river mouths, deltas, and the ocean floor."
+    ],
+    "contradiction": 0
+  },
+  {
+    "prompt": "When rock is exposed at Earth's surface, wind, water, and ice slowly break it into smaller and smaller pieces. What is this process called, and what does it do to rock over time?",
+    "options": [
+      "This is called weathering, and over time it breaks rock down into sediment and soil.",
+      "This is called hardening, and over time it compresses loose material into stronger and stronger rock."
+    ],
+    "contradiction": 1
+  },
+  {
+    "prompt": "The inner core of Earth is the hottest layer, yet it is solid. The outer core is also extremely hot but is liquid. Why is the inner core solid when it is even hotter?",
+    "options": [
+      "The inner core is actually cooler than the outer core — the extra heat is what makes the outer core liquid.",
+      "The enormous weight of the entire planet pressing down on the inner core creates pressure so high it cannot melt."
+    ],
+    "contradiction": 0
   }
 ]

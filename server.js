@@ -2,24 +2,28 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const os = require('os');
-const localtunnel = require('localtunnel');
 const questions = require('./questions.json');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: '*', methods: ['GET', 'POST'] }
-});
+const io = new Server(server);
 
 const PORT = 3000;
 const ROUNDS = 10;
 const ANSWER_TIMEOUT_MS = 15000;
 const RESULT_PAUSE_MS = 3000;
+const LOBBY_WAIT_MS = 60000;   // seconds after first join before matchmaking fires
+const CPU_OFFER_MS  = 45000;   // seconds alone before CPU offer appears
 
-// ── Room state ────────────────────────────────────────────────────────────────
+// ── Room & lobby state ────────────────────────────────────────────────────────
 let roomCode = null;
 const queue = [];
 const matches = {};
+const cpuOfferTimers = {};   // socketId → timeout
+
+let lobbyTimer     = null;
+let lobbyStartTime = null;
+let lobbyFired     = false;
 
 function generateCode() {
   return Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -35,53 +39,26 @@ function getLocalIP() {
   return 'localhost';
 }
 
-// ── Tunnel startup ────────────────────────────────────────────────────────────
-async function startTunnel(code) {
-  // Try to claim a subdomain matching the room code (e.g. ugvh.loca.lt)
-  // so students only need to type the 4-char code on GitHub Pages.
-  // Falls back to a random subdomain if taken.
-  let tunnel;
-  try {
-    tunnel = await localtunnel({ port: PORT, subdomain: code.toLowerCase() });
-  } catch {
-    tunnel = await localtunnel({ port: PORT });
-  }
-
-  tunnel.on('error', err => console.error('Tunnel error:', err.message));
-  tunnel.on('close', () => console.log('\nTunnel closed. Restart the server to reconnect.\n'));
-
-  // Session key: last 4 chars = room code, everything before last hyphen = subdomain
-  // If subdomain === roomCode (we claimed it), key is just the room code.
-  const subdomain = tunnel.url.replace('https://', '').replace('.loca.lt', '');
-  const sessionKey = subdomain.toLowerCase() === code.toLowerCase()
-    ? code
-    : `${subdomain}-${code}`;
-
-  const ip = getLocalIP();
-  console.log('\n========================================');
-  console.log('   SPOT THE CONTRADICTION -- SERVER     ');
-  console.log('========================================');
-  console.log(`  Local URL:   http://${ip}:${PORT}`);
-  console.log(`  Room Code:   ${code}  (for local play)`);
-  console.log('----------------------------------------');
-  console.log(`  GitHub Pages session key:`);
-  console.log(`  >>> ${sessionKey} <<<`);
-  console.log('========================================\n');
-  console.log('Local play:  students visit the URL above and enter the room code.');
-  console.log('GitHub Pages: students enter the session key shown above.\n');
-  console.log('Waiting for players...\n');
-}
-
 // ── Matchmaking ───────────────────────────────────────────────────────────────
 function tryMatch() {
   while (queue.length >= 2) {
     const [a, b] = queue.splice(0, 2);
+    clearCPUOffer(a);
+    clearCPUOffer(b);
     createMatch(a, b);
   }
-  if (queue.length === 1) {
-    const player = queue.splice(0, 1)[0];
-    createMatch(player, null);
-  }
+}
+
+function startCPUOfferTimer(socket) {
+  clearCPUOffer(socket);
+  cpuOfferTimers[socket.id] = setTimeout(() => {
+    if (queue.includes(socket)) socket.emit('offer-cpu');
+  }, CPU_OFFER_MS);
+}
+
+function clearCPUOffer(socket) {
+  clearTimeout(cpuOfferTimers[socket.id]);
+  delete cpuOfferTimers[socket.id];
 }
 
 function createMatch(socketA, socketB) {
@@ -99,7 +76,11 @@ function createMatch(socketA, socketB) {
     state: 'waiting',
     buzzed: null,
     timer: null,
-    cpuTimeout: null
+    cpuTimeout: null,
+    cpuReadyTimeout: null,
+    readyPlayers: new Set(),
+    displayFlip: false,
+    displayOptions: []
   };
 
   matches[matchId] = match;
@@ -140,17 +121,48 @@ function startRound(match) {
   if (match.round >= ROUNDS) return endMatch(match);
 
   const q = currentQuestion(match);
-  match.state = 'presenting';
+  match.state = 'ready-wait';
   match.buzzed = null;
+  match.readyPlayers = new Set();
 
   const flip = Math.random() < 0.5;
   match.displayFlip = flip;
-  const displayOptions = flip ? [q.options[1], q.options[0]] : [q.options[0], q.options[1]];
+  match.displayOptions = flip ? [q.options[1], q.options[0]] : [q.options[0], q.options[1]];
 
-  io.to(match.id).emit('question', {
+  // Send the prompt only — options are withheld until both players click Ready.
+  io.to(match.id).emit('question-prompt', {
     round: match.round + 1,
-    prompt: q.prompt,
-    options: displayOptions,
+    prompt: q.prompt
+  });
+
+  // CPU "reads" the prompt for 2–5 seconds, then clicks Ready.
+  if (match.players[1].isCPU) {
+    match.cpuReadyTimeout = setTimeout(() => {
+      if (match.state === 'ready-wait') handleReady(match, 1);
+    }, 2000 + Math.random() * 3000);
+  }
+}
+
+function handleReady(match, playerIndex) {
+  if (match.state !== 'ready-wait') return;
+  match.readyPlayers.add(playerIndex);
+
+  // Tell everyone who has readied (for the "opponent is ready" indicator).
+  io.to(match.id).emit('player-readied', { playerIndex });
+
+  const bothReady = match.players[1].isCPU
+    ? match.readyPlayers.has(0)          // only human needs to click for CPU match
+    : match.readyPlayers.size === 2;
+
+  if (bothReady) revealOptions(match);
+}
+
+function revealOptions(match) {
+  clearTimeout(match.cpuReadyTimeout);
+  match.state = 'presenting';
+
+  io.to(match.id).emit('options-reveal', {
+    options: match.displayOptions,
     timeLimit: ANSWER_TIMEOUT_MS
   });
 
@@ -169,8 +181,8 @@ function scheduleCPU(match, phase) {
 
   const accuracy = phase === 'presenting' ? 0.65 : 0.45;
   const delay = phase === 'presenting'
-    ? 1500 + Math.random() * 2500
-    : 1000 + Math.random() * 1500;
+    ? 6000  + Math.random() * 6000   // 6–12s
+    : 4000  + Math.random() * 4000;  // 4–8s
 
   match.cpuTimeout = setTimeout(() => {
     if (match.state !== phase) return;
@@ -243,6 +255,7 @@ function processAnswer(match, playerIndex, chosenDisplayIndex) {
 function resolveRound(match, winnerIndex, wasCorrect) {
   clearTimeout(match.timer);
   clearTimeout(match.cpuTimeout);
+  clearTimeout(match.cpuReadyTimeout);
   match.state = 'result';
 
   const q = currentQuestion(match);
@@ -279,6 +292,7 @@ function endMatch(match) {
 
 // ── Socket events ─────────────────────────────────────────────────────────────
 io.on('connection', (socket) => {
+
   socket.on('join', ({ code, name }) => {
     if (code.toUpperCase() !== roomCode) {
       socket.emit('join-error', 'Invalid room code.');
@@ -286,8 +300,53 @@ io.on('connection', (socket) => {
     }
     socket.playerName = name.trim().substring(0, 20) || 'Student';
     queue.push(socket);
-    socket.emit('queued', { position: queue.length });
-    tryMatch();
+
+    if (!lobbyFired) {
+      // Start the lobby countdown on first join.
+      if (!lobbyTimer) {
+        lobbyStartTime = Date.now();
+        lobbyTimer = setTimeout(() => {
+          lobbyFired = true;
+          lobbyTimer = null;
+          tryMatch();
+          // Any player left alone after the lobby fires gets a CPU offer.
+          queue.forEach(s => startCPUOfferTimer(s));
+        }, LOBBY_WAIT_MS);
+      }
+      const remaining = Math.max(0, LOBBY_WAIT_MS - (Date.now() - lobbyStartTime));
+      socket.emit('queued', { position: queue.length, countdown: remaining });
+      io.emit('queue-update', { waiting: queue.length, countdown: remaining });
+    } else {
+      // Lobby already fired — match immediately if possible, else offer CPU after a wait.
+      socket.emit('queued', { position: queue.length, countdown: 0 });
+      io.emit('queue-update', { waiting: queue.length, countdown: 0 });
+      if (queue.length >= 2) {
+        tryMatch();
+      } else {
+        startCPUOfferTimer(socket);
+      }
+    }
+  });
+
+  socket.on('player-ready', () => {
+    if (socket.matchId === undefined) return;
+    const match = matches[socket.matchId];
+    if (!match) return;
+    handleReady(match, socket.playerIndex);
+  });
+
+  socket.on('choose-cpu', () => {
+    clearCPUOffer(socket);
+    const qi = queue.indexOf(socket);
+    if (qi !== -1) {
+      queue.splice(qi, 1);
+      createMatch(socket, null);
+    }
+  });
+
+  socket.on('choose-wait', () => {
+    // Reset their offer timer for another round.
+    startCPUOfferTimer(socket);
   });
 
   socket.on('answer', ({ chosenIndex }) => {
@@ -298,6 +357,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    clearCPUOffer(socket);
     const qi = queue.indexOf(socket);
     if (qi !== -1) queue.splice(qi, 1);
 
@@ -306,27 +366,70 @@ io.on('connection', (socket) => {
       if (match && match.state !== 'done') {
         clearTimeout(match.timer);
         clearTimeout(match.cpuTimeout);
+        clearTimeout(match.cpuReadyTimeout);
         const survivorIndex = socket.playerIndex === 0 ? 1 : 0;
         const survivor = match.players[survivorIndex];
-        if (survivor && survivor.socket) {
-          survivor.socket.emit('opponent-left');
-        }
+        if (survivor && survivor.socket) survivor.socket.emit('opponent-left');
         delete matches[socket.matchId];
       }
     }
   });
 });
 
-// ── Ping endpoint (helps GitHub Pages client prime the loca.lt tunnel) ────────
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  next();
+// ── Static files & start ──────────────────────────────────────────────────────
+app.get('/host', (req, res) => {
+  const ip = getLocalIP();
+  const studentUrl = `http://${ip}:${PORT}`;
+  const activeMatches = Object.keys(matches).length;
+  const lobbySecs = lobbyFired ? 0 : Math.max(0, Math.ceil((LOBBY_WAIT_MS - (Date.now() - (lobbyStartTime || Date.now()))) / 1000));
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="10">
+  <title>Host — Spot the Contradiction</title>
+  <style>
+    body { background: #0f1117; color: #e8eaf0; font-family: system-ui, sans-serif;
+           display: flex; flex-direction: column; align-items: center;
+           justify-content: center; min-height: 100vh; margin: 0; gap: 1.5rem; text-align: center; padding: 1rem; }
+    h1  { font-size: 1.1rem; color: #7b82a0; text-transform: uppercase; letter-spacing: 0.1em; margin: 0; }
+    .code { font-size: 6rem; font-weight: 900; letter-spacing: 0.2em; color: #4f8ef7; line-height: 1; }
+    .url  { font-size: 1.6rem; font-weight: 600; color: #e8eaf0; }
+    .stat { font-size: 0.95rem; color: #7b82a0; }
+    .divider { width: 80%; border: none; border-top: 1px solid #2e3247; }
+    .lobby { font-size: 1rem; color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <h1>Student URL</h1>
+  <div class="url">${studentUrl}</div>
+  <hr class="divider">
+  <h1>Room Code</h1>
+  <div class="code">${roomCode}</div>
+  <hr class="divider">
+  <div class="stat">${queue.length} in queue &nbsp;|&nbsp; ${activeMatches} active match${activeMatches !== 1 ? 'es' : ''}</div>
+  ${lobbySecs > 0 ? `<div class="lobby">Matchmaking in ${lobbySecs}s</div>` : '<div class="stat">Matchmaking open</div>'}
+  <div class="stat" style="font-size:0.8rem">auto-refreshes every 10s</div>
+</body>
+</html>`);
 });
-app.get('/ping', (req, res) => res.json({ ok: true }));
+
 app.use(express.static('public'));
 
-// ── Start ─────────────────────────────────────────────────────────────────────
 server.listen(PORT, () => {
   roomCode = generateCode();
-  startTunnel(roomCode);
+  const ip = getLocalIP();
+  const lobbySecs = LOBBY_WAIT_MS / 1000;
+  console.log('\n========================================');
+  console.log('   SPOT THE CONTRADICTION -- SERVER     ');
+  console.log('========================================');
+  console.log(`  URL:        http://${ip}:${PORT}`);
+  console.log(`  Room Code:  ${roomCode}`);
+  console.log(`  Lobby:      ${lobbySecs}s after first join`);
+  console.log('========================================\n');
+  console.log('Share the URL and room code with students.');
+  console.log(`Matchmaking starts ${lobbySecs}s after the first student joins.`);
+  console.log('Students must be on the same WiFi network.\n');
+  console.log('Waiting for players...\n');
 });

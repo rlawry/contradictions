@@ -12,7 +12,7 @@
   <div id="screen-join" class="screen active">
     <div class="card">
       <h1>Spot the<br><span class="accent">Contradiction</span></h1>
-      <p class="subtitle">HS Earth & Space Science</p>
+      <p class="subtitle">HS Earth &amp; Space Science</p>
       <form id="join-form">
         <label>Room Code</label>
         <input id="input-code" type="text" maxlength="4" placeholder="XXXX" autocomplete="off" spellcheck="false">
@@ -28,15 +28,31 @@
   <div id="screen-queue" class="screen">
     <div class="card">
       <div class="spinner"></div>
-      <h2>Finding your opponent…</h2>
-      <p id="queue-status">You're in the queue. Hang tight.</p>
+      <h2>Waiting for players…</h2>
+      <p id="queue-status">You're in the queue.</p>
+      <div id="lobby-countdown-wrap" class="hidden">
+        <p class="muted">Matchmaking starts in</p>
+        <p id="lobby-countdown" class="countdown">60</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CPU OFFER SCREEN -->
+  <div id="screen-offer-cpu" class="screen">
+    <div class="card">
+      <h2>Still looking for an opponent…</h2>
+      <p>No one else is in the queue right now.</p>
+      <div class="offer-buttons">
+        <button id="btn-choose-cpu" class="btn-primary">Play vs CPU</button>
+        <button id="btn-choose-wait" class="btn-secondary">Keep Waiting</button>
+      </div>
     </div>
   </div>
 
   <!-- GAME SCREEN -->
   <div id="screen-game" class="screen">
     <div class="hud">
-      <div class="hud-player" id="hud-you">
+      <div class="hud-player">
         <span class="hud-name" id="hud-your-name">You</span>
         <span class="hud-score" id="hud-your-score">0</span>
       </div>
@@ -44,7 +60,7 @@
         <span id="hud-round">Round 1 / 10</span>
         <div id="timer-bar-wrap"><div id="timer-bar"></div></div>
       </div>
-      <div class="hud-player hud-right" id="hud-opp">
+      <div class="hud-player hud-right">
         <span class="hud-name" id="hud-opp-name">Opponent</span>
         <span class="hud-score" id="hud-opp-score">0</span>
       </div>
@@ -53,10 +69,19 @@
     <div id="question-area">
       <p id="phase-label" class="phase-label hidden"></p>
       <h2 id="question-text"></h2>
-      <div id="options">
+
+      <!-- Options — hidden until both players click Ready -->
+      <div id="options" class="hidden">
         <button class="option-btn" id="btn-0" data-index="0"></button>
         <button class="option-btn" id="btn-1" data-index="1"></button>
       </div>
+
+      <!-- Ready button — shown while waiting for both players -->
+      <div id="ready-area">
+        <button id="btn-ready" class="btn-ready">I'm Ready</button>
+        <p id="ready-status" class="muted hidden"></p>
+      </div>
+
       <p id="game-feedback" class="feedback hidden"></p>
     </div>
   </div>

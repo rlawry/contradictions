@@ -274,6 +274,78 @@ button[type="submit"]:hover, #btn-play-again:hover { opacity: 0.88; transform: t
 
 #btn-play-again { margin-top: 0.5rem; width: 100%; }
 
+/* ── Lobby countdown ──────────────────────────────────────────────────────── */
+.countdown {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+/* ── CPU offer screen ─────────────────────────────────────────────────────── */
+.offer-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.btn-primary {
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.75rem;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 0.7rem;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+
+/* ── Ready button ─────────────────────────────────────────────────────────── */
+#ready-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+.btn-ready {
+  background: var(--correct);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 0.85rem 2.5rem;
+  transition: opacity 0.15s, transform 0.1s;
+  animation: pulse-green 0.8s ease-in-out infinite alternate;
+}
+.btn-ready:hover:not(:disabled) { opacity: 0.88; transform: translateY(-2px); }
+.btn-ready:disabled {
+  animation: none;
+  background: var(--border);
+  color: var(--muted);
+  cursor: default;
+}
+@keyframes pulse-green {
+  from { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+  to   { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+}
+
 /* ── Mobile tweaks ────────────────────────────────────────────────────────── */
 @media (max-width: 480px) {
   .hud { padding: 0.6rem 0.75rem; }

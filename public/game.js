@@ -1,14 +1,10 @@
 const socket = io();
 
-// ── State ─────────────────────────────────────────────────────────────────────
 let myName = '';
 let oppName = '';
-let myIndex = -1;
-let scores = [0, 0];
-let timerInterval = null;
 let canAnswer = false;
 let stealMode = false;
-let iAmStealer = false;
+let countdownInterval = null;
 
 // ── Screens ───────────────────────────────────────────────────────────────────
 function show(id) {
@@ -24,86 +20,117 @@ document.getElementById('join-form').addEventListener('submit', e => {
   if (!code || !name) return;
   myName = name;
   socket.emit('join', { code, name });
-  show('screen-queue');
 });
 
 // ── Socket events ─────────────────────────────────────────────────────────────
-socket.on('error', msg => {
-  show('screen-join');
+socket.on('join-error', msg => {
   const el = document.getElementById('join-error');
   el.textContent = msg;
   el.classList.remove('hidden');
 });
 
-socket.on('queued', ({ position }) => {
+socket.on('queued', ({ position, countdown }) => {
+  show('screen-queue');
   document.getElementById('queue-status').textContent =
-    `You're #${position} in the queue. Matchmaking soon…`;
+    `You're #${position} in the queue.`;
+  startLobbyCountdown(countdown);
 });
 
-socket.on('queue-update', ({ waiting }) => {
+socket.on('queue-update', ({ waiting, countdown }) => {
   document.getElementById('queue-status').textContent =
-    `${waiting} player${waiting !== 1 ? 's' : ''} waiting for a match…`;
+    `${waiting} player${waiting !== 1 ? 's' : ''} in the queue.`;
+  if (countdown > 0) startLobbyCountdown(countdown);
 });
 
-socket.on('matched', ({ opponent, isCPU, rounds }) => {
+socket.on('offer-cpu', () => {
+  clearLobbyCountdown();
+  show('screen-offer-cpu');
+});
+
+socket.on('matched', ({ opponent }) => {
+  clearLobbyCountdown();
   oppName = opponent;
-  myIndex = 0; // server assigns; updated below
   document.getElementById('hud-your-name').textContent = myName;
   document.getElementById('hud-opp-name').textContent = oppName;
-  updateScores([0, 0]);
-  show('screen-game');
+  updateScores([{ score: 0 }, { score: 0 }]);
+  // Stay on queue screen until question-prompt arrives and populates the game screen.
+  document.getElementById('queue-status').textContent = `Matched vs ${opponent}! Round 1 starting…`;
+  document.getElementById('lobby-countdown-wrap').classList.add('hidden');
 });
 
-socket.on('question', ({ round, prompt, options, timeLimit }) => {
-  canAnswer = true;
+socket.on('question-prompt', ({ round, prompt }) => {
+  canAnswer = false;
   stealMode = false;
-  iAmStealer = false;
 
   document.getElementById('hud-round').textContent = `Round ${round} / 10`;
   document.getElementById('question-text').textContent = prompt;
+  document.getElementById('phase-label').classList.add('hidden');
   document.getElementById('game-feedback').classList.add('hidden');
 
-  const phaseLabel = document.getElementById('phase-label');
-  phaseLabel.classList.add('hidden');
+  // Show only the prompt + Ready button; hide options.
+  document.getElementById('options').classList.add('hidden');
+  document.getElementById('ready-area').classList.remove('hidden');
+  document.getElementById('btn-ready').disabled = false;
+  document.getElementById('btn-ready').textContent = "I'm Ready";
+  document.getElementById('ready-status').classList.add('hidden');
 
-  ['btn-0', 'btn-1'].forEach((id, i) => {
+  ['btn-0', 'btn-1'].forEach(id => {
     const btn = document.getElementById(id);
-    btn.textContent = options[i];
     btn.disabled = false;
     btn.className = 'option-btn';
   });
 
+  clearTimer();
   show('screen-game');
+});
+
+socket.on('player-readied', ({ playerIndex }) => {
+  const isMe = (playerIndex === 0 && myName === document.getElementById('hud-your-name').textContent)
+    || (playerIndex === 1 && oppName === document.getElementById('hud-opp-name').textContent);
+
+  if (!isMe) {
+    const status = document.getElementById('ready-status');
+    status.textContent = `${oppName} is ready!`;
+    status.classList.remove('hidden');
+  }
+});
+
+socket.on('options-reveal', ({ options, timeLimit }) => {
+  canAnswer = true;
+
+  document.getElementById('ready-area').classList.add('hidden');
+  document.getElementById('options').classList.remove('hidden');
+
+  document.getElementById('btn-0').textContent = options[0];
+  document.getElementById('btn-1').textContent = options[1];
+
   startTimer(timeLimit);
 });
 
-socket.on('steal-chance', ({ missedBy, stealPlayer, stealPlayerIndex, timeLimit }) => {
+socket.on('steal-chance', ({ missedBy, stealPlayer, timeLimit }) => {
   stealMode = true;
-  iAmStealer = (stealPlayer === myName);
+  const iAmStealer = stealPlayer === myName;
   canAnswer = iAmStealer;
 
-  const phaseLabel = document.getElementById('phase-label');
-  phaseLabel.textContent = iAmStealer
-    ? `${missedBy} missed! YOUR CHANCE TO STEAL!`
+  const label = document.getElementById('phase-label');
+  label.textContent = iAmStealer
+    ? `${missedBy} missed — YOUR CHANCE TO STEAL!`
     : `${missedBy} missed — ${stealPlayer} can steal…`;
-  phaseLabel.classList.remove('hidden');
-  phaseLabel.className = 'phase-label ' + (iAmStealer ? 'steal-yours' : 'steal-theirs');
+  label.className = 'phase-label ' + (iAmStealer ? 'steal-yours' : 'steal-theirs');
+  label.classList.remove('hidden');
 
   if (!iAmStealer) {
-    ['btn-0', 'btn-1'].forEach(id => {
-      document.getElementById(id).disabled = true;
-    });
+    ['btn-0', 'btn-1'].forEach(id => { document.getElementById(id).disabled = true; });
   }
 
   clearTimer();
   startTimer(timeLimit);
 });
 
-socket.on('round-result', ({ winner, correctIndex, scores: newScores, round, wasTimeout }) => {
+socket.on('round-result', ({ winner, correctIndex, scores, round, wasTimeout }) => {
   clearTimer();
   canAnswer = false;
 
-  // Highlight correct/wrong on game screen briefly
   ['btn-0', 'btn-1'].forEach((id, i) => {
     const btn = document.getElementById(id);
     btn.disabled = true;
@@ -111,7 +138,7 @@ socket.on('round-result', ({ winner, correctIndex, scores: newScores, round, was
     btn.classList.toggle('wrong', i !== correctIndex);
   });
 
-  updateScores(newScores);
+  updateScores(scores);
 
   let title, body;
   if (wasTimeout) {
@@ -128,7 +155,7 @@ socket.on('round-result', ({ winner, correctIndex, scores: newScores, round, was
 
   document.getElementById('result-title').textContent = title;
   document.getElementById('result-body').textContent = body;
-  document.getElementById('result-scores').innerHTML = newScores
+  document.getElementById('result-scores').innerHTML = scores
     .map(p => `<div class="score-row"><span>${p.name}</span><span>${p.score}</span></div>`)
     .join('');
   document.getElementById('result-next').textContent =
@@ -137,15 +164,15 @@ socket.on('round-result', ({ winner, correctIndex, scores: newScores, round, was
   show('screen-result');
 });
 
-socket.on('game-over', ({ winner, scores: finalScores }) => {
+socket.on('game-over', ({ winner, scores }) => {
   clearTimer();
-  const isMe = winner === myName;
   const tied = winner === null;
+  const isMe = winner === myName;
 
   document.getElementById('gameover-title').textContent =
     tied ? "It's a Tie!" : (isMe ? 'You Win!' : `${winner} Wins!`);
 
-  document.getElementById('gameover-scores').innerHTML = finalScores
+  document.getElementById('gameover-scores').innerHTML = scores
     .map(p => `<div class="final-row ${p.name === winner ? 'winner-row' : ''}">
       <span>${p.name}</span><span>${p.score} pts</span>
     </div>`).join('');
@@ -156,44 +183,87 @@ socket.on('game-over', ({ winner, scores: finalScores }) => {
 socket.on('opponent-left', () => {
   clearTimer();
   document.getElementById('gameover-title').textContent = 'Opponent Disconnected';
-  document.getElementById('gameover-scores').innerHTML = '<p>Your opponent left the game. You win by default.</p>';
+  document.getElementById('gameover-scores').innerHTML =
+    '<p>Your opponent left the game. You win by default.</p>';
   show('screen-gameover');
+});
+
+// ── Ready button ──────────────────────────────────────────────────────────────
+document.getElementById('btn-ready').addEventListener('click', () => {
+  const btn = document.getElementById('btn-ready');
+  btn.disabled = true;
+  btn.textContent = 'Waiting for opponent…';
+  socket.emit('player-ready');
 });
 
 // ── Answer buttons ────────────────────────────────────────────────────────────
 document.querySelectorAll('.option-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     if (!canAnswer) return;
-    const chosenIndex = parseInt(btn.dataset.index);
     canAnswer = false;
-    socket.emit('answer', { chosenIndex });
-
-    ['btn-0', 'btn-1'].forEach(id => {
-      document.getElementById(id).disabled = true;
-    });
-
+    socket.emit('answer', { chosenIndex: parseInt(btn.dataset.index) });
+    ['btn-0', 'btn-1'].forEach(id => { document.getElementById(id).disabled = true; });
     const fb = document.getElementById('game-feedback');
     fb.textContent = stealMode ? 'Steal attempt sent!' : 'Answer locked in!';
     fb.classList.remove('hidden');
   });
 });
 
-// ── Play again ────────────────────────────────────────────────────────────────
-document.getElementById('btn-play-again').addEventListener('click', () => {
-  location.reload();
+// ── CPU offer buttons ─────────────────────────────────────────────────────────
+document.getElementById('btn-choose-cpu').addEventListener('click', () => {
+  socket.emit('choose-cpu');
+});
+document.getElementById('btn-choose-wait').addEventListener('click', () => {
+  socket.emit('choose-wait');
+  show('screen-queue');
+  document.getElementById('queue-status').textContent = 'Still looking for an opponent…';
+  document.getElementById('lobby-countdown-wrap').classList.add('hidden');
 });
 
-// ── Timer ─────────────────────────────────────────────────────────────────────
+// ── Play again ────────────────────────────────────────────────────────────────
+document.getElementById('btn-play-again').addEventListener('click', () => location.reload());
+
+// ── Lobby countdown ───────────────────────────────────────────────────────────
+function startLobbyCountdown(remainingMs) {
+  if (remainingMs <= 0) {
+    document.getElementById('lobby-countdown-wrap').classList.add('hidden');
+    return;
+  }
+  clearLobbyCountdown();
+
+  const el = document.getElementById('lobby-countdown');
+  const wrap = document.getElementById('lobby-countdown-wrap');
+  wrap.classList.remove('hidden');
+
+  let seconds = Math.ceil(remainingMs / 1000);
+  el.textContent = seconds;
+
+  countdownInterval = setInterval(() => {
+    seconds--;
+    if (seconds <= 0) {
+      clearLobbyCountdown();
+      wrap.classList.add('hidden');
+      document.getElementById('queue-status').textContent = 'Matchmaking in progress…';
+    } else {
+      el.textContent = seconds;
+    }
+  }, 1000);
+}
+
+function clearLobbyCountdown() {
+  clearInterval(countdownInterval);
+  countdownInterval = null;
+}
+
+// ── Timer bar ─────────────────────────────────────────────────────────────────
 function startTimer(ms) {
   const bar = document.getElementById('timer-bar');
   bar.style.transition = 'none';
   bar.style.width = '100%';
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      bar.style.transition = `width ${ms}ms linear`;
-      bar.style.width = '0%';
-    });
-  });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.style.transition = `width ${ms}ms linear`;
+    bar.style.width = '0%';
+  }));
 }
 
 function clearTimer() {
@@ -202,9 +272,8 @@ function clearTimer() {
   bar.style.width = '100%';
 }
 
-// ── Score update ──────────────────────────────────────────────────────────────
-function updateScores(newScores) {
-  scores = newScores.map(p => p.score);
-  document.getElementById('hud-your-score').textContent = scores[0] ?? 0;
-  document.getElementById('hud-opp-score').textContent = scores[1] ?? 0;
+// ── Scores ────────────────────────────────────────────────────────────────────
+function updateScores(scores) {
+  document.getElementById('hud-your-score').textContent = scores[0]?.score ?? 0;
+  document.getElementById('hud-opp-score').textContent = scores[1]?.score ?? 0;
 }
